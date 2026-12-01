@@ -1,0 +1,54 @@
+{
+ "voice": "am_michael",
+ "speed": 1.12,
+ "scenes": [
+  {"id": "intro", "lines": [
+   {"say": "I have a live, clean-room prototype of SignalCore, running on synthetic data.",
+    "sub": ["A live, clean-room prototype of SignalCore,", "running on synthetic data"]},
+   {"say": "Let me show you how bottom-up backlog prioritization connects directly to an executive Portfolio Health command center.",
+    "sub": ["Bottom-up backlog prioritization →", "a C-suite Portfolio Health command center"]}
+  ]},
+  {"id": "kpis", "lines": [
+   {"say": "Nineteen themes, scored from fourteen hundred customer voices.",
+    "sub": ["19 themes, scored from 1,421 customer voices"]},
+   {"say": "Waiting costs eight hundred and seventy-four thousand dollars a week, but the evidence supports only five hundred and forty thousand.",
+    "sub": ["Waiting costs $874K a week…", "…the evidence supports only $540K"]}
+  ]},
+  {"id": "matrix", "lines": [
+   {"say": "Each theme is plotted by evidence against cost of delay.",
+    "sub": ["Each theme: evidence strength × cost of delay"]},
+   {"say": "Top right: do now. Top left: validate fast, costly but unproven.",
+    "sub": ["Top right: DO NOW", "Top left: VALIDATE FAST, costly but unproven"]}
+  ]},
+  {"id": "detail", "lines": [
+   {"say": "My number one: patch policies silently stop after OS upgrades.",
+    "sub": ["#1: patch policies silently stop after OS upgrades"]},
+   {"say": "A hundred and ninety-eight thousand a week, discounted by an evidence score of fifty-nine, over eight weeks, four of them blocked by another team.",
+    "sub": ["$198K/week × evidence 59 = $117K adjusted", "÷ 8 weeks (4 blocked by another team)"]},
+   {"say": "That's CD3. It ranks first, backed by what customers say, do, and pay.",
+    "sub": ["CD3 14,591 → ranked #1", "Backed by Say · Do · Pay"]}
+  ]},
+  {"id": "bridge", "lines": [
+   {"say": "Now let me take those same numbers up to the C-suite.",
+    "sub": ["Same numbers, rolled up to the C-suite"]}
+  ]},
+  {"id": "health", "lines": [
+   {"say": "Forty-six point nine million in ARR, the same five hundred and forty thousand of adjusted cost of delay,",
+    "sub": ["$46.9M ARR · the same $540K adjusted CoD/week"]},
+   {"say": "and forty-nine percent of engineering capacity on low-demand modules.",
+    "sub": ["49% of engineering capacity", "sits on low-demand modules"]}
+  ]},
+  {"id": "lifecycle", "lines": [
+   {"say": "Every module, by lifecycle stage and adoption velocity.",
+    "sub": ["Every module by lifecycle stage + adoption velocity"]},
+   {"say": "AI Agent Access is growing nineteen percent. Patch Management, home of my number one theme, is mature and slipping.",
+    "sub": ["AI Agent Access: discovery, +19.1%", "Patch Management (home of #1): mature, slipping"]}
+  ]},
+  {"id": "close", "lines": [
+   {"say": "Capital allocation shows Patch Management underfunded by fifteen points, and the portfolio review is grounded in the same facts.",
+    "sub": ["Capital allocation: Patch Management underfunded 15.5 pts", "Portfolio PBR: every claim grounded in the same facts"]},
+   {"say": "Bottom-up execution, top-down governance, one source of truth.",
+    "sub": ["Bottom-up execution · top-down governance", "One source of truth"]}
+  ]}
+ ]
+}

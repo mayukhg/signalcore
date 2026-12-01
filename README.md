@@ -36,6 +36,10 @@ No API key needed: without one, `make demo` replays the recorded live run (`fixt
 - **replay**: answers from the recorded cache, offline and deterministic. Good for demos without wifi.
 - **stub**: local stand-ins for tests; numbers are real, wording is placeholder.
 
+## Demo videos
+
+A 90-second, first-person demo that goes from the PM backlog (Prioritize) to C-suite Portfolio Health, in two cuts: [with voiceover](video/demo90/out/signalcore-90s-voiceover.mp4) and [without voiceover, subtitles built in](video/demo90/out/signalcore-90s-walkthrough.mp4). How it is made: [`video/demo90/`](video/demo90/README.md).
+
 ## Pipeline
 
 ```
