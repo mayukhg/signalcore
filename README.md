@@ -38,7 +38,7 @@ No API key needed: without one, `make demo` replays the recorded live run (`fixt
 
 ## Demo videos
 
-A 90-second, first-person demo that goes from the PM backlog (Prioritize) to C-suite Portfolio Health, in two cuts: [with voiceover](video/demo90/out/signalcore-90s-voiceover.mp4) and [without voiceover, subtitles built in](video/demo90/out/signalcore-90s-walkthrough.mp4). How it is made: [`video/demo90/`](video/demo90/README.md).
+A 90-second, first-person demo that goes from the PM backlog (Prioritize) to C-suite Portfolio Health, in two cuts: [with voiceover](video/demo90/out/signalcore-90s-voiceover.mp4) and [without voiceover, subtitles built in](video/demo90/out/signalcore-90s-walkthrough.mp4), plus a cut [narrated in the presenter's cloned voice](video/demo90/out/signalcore-90s-myvoice.mp4). How it is made: [`video/demo90/`](video/demo90/README.md).
 
 ## Pipeline
 

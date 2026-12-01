@@ -1,0 +1,172 @@
+[
+ {
+  "id": "intro",
+  "dur": 13.799,
+  "lines": [
+   {
+    "start": 0.25,
+    "end": 5.199,
+    "sub": [
+     "A live, clean-room prototype of SignalCore,",
+     "running on synthetic data"
+    ]
+   },
+   {
+    "start": 5.499,
+    "end": 13.399,
+    "sub": [
+     "Bottom-up backlog prioritization →",
+     "a C-suite Portfolio Health command center"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "kpis",
+  "dur": 10.975,
+  "lines": [
+   {
+    "start": 0.25,
+    "end": 3.249,
+    "sub": [
+     "19 themes, scored from 1,421 customer voices"
+    ]
+   },
+   {
+    "start": 3.549,
+    "end": 10.575,
+    "sub": [
+     "Waiting costs $874K a week…",
+     "…the evidence supports only $540K"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "matrix",
+  "dur": 12.091,
+  "lines": [
+   {
+    "start": 0.25,
+    "end": 4.316,
+    "sub": [
+     "Each theme: evidence strength × cost of delay"
+    ]
+   },
+   {
+    "start": 4.616,
+    "end": 11.691,
+    "sub": [
+     "Top right: DO NOW",
+     "Top left: VALIDATE FAST, costly but unproven"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "detail",
+  "dur": 18.188,
+  "lines": [
+   {
+    "start": 0.25,
+    "end": 4.206,
+    "sub": [
+     "#1: patch policies silently stop after OS upgrades"
+    ]
+   },
+   {
+    "start": 4.506,
+    "end": 12.274,
+    "sub": [
+     "$198K/week × evidence 59 = $117K adjusted",
+     "÷ 8 weeks (4 blocked by another team)"
+    ]
+   },
+   {
+    "start": 12.574,
+    "end": 17.788,
+    "sub": [
+     "CD3 14,591 → ranked #1",
+     "Backed by Say · Do · Pay"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "bridge",
+  "dur": 4.246,
+  "lines": [
+   {
+    "start": 0.25,
+    "end": 3.846,
+    "sub": [
+     "Same numbers, rolled up to the C-suite"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "health",
+  "dur": 11.846,
+  "lines": [
+   {
+    "start": 0.25,
+    "end": 6.763,
+    "sub": [
+     "$46.9M ARR · the same $540K adjusted CoD/week"
+    ]
+   },
+   {
+    "start": 7.063,
+    "end": 11.446,
+    "sub": [
+     "49% of engineering capacity",
+     "sits on low-demand modules"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "lifecycle",
+  "dur": 13.85,
+  "lines": [
+   {
+    "start": 0.25,
+    "end": 4.264,
+    "sub": [
+     "Every module by lifecycle stage + adoption velocity"
+    ]
+   },
+   {
+    "start": 4.564,
+    "end": 13.45,
+    "sub": [
+     "AI Agent Access: discovery, +19.1%",
+     "Patch Management (home of #1): mature, slipping"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "close",
+  "dur": 12.077,
+  "lines": [
+   {
+    "start": 0.25,
+    "end": 7.502,
+    "sub": [
+     "Capital allocation: Patch Management underfunded 15.5 pts",
+     "Portfolio PBR: every claim grounded in the same facts"
+    ]
+   },
+   {
+    "start": 7.802,
+    "end": 11.677,
+    "sub": [
+     "Bottom-up execution · top-down governance",
+     "One source of truth"
+    ]
+   }
+  ]
+ }
+]

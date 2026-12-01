@@ -6,8 +6,10 @@ A ~98-second, first-person demo recorded from the real app (replay mode, synthet
 |---|---|
 | [`out/signalcore-90s-voiceover.mp4`](out/signalcore-90s-voiceover.mp4) | Narrated (male voice, first person), no subtitles |
 | [`out/signalcore-90s-walkthrough.mp4`](out/signalcore-90s-walkthrough.mp4) | No voiceover; curated subtitles are part of the picture, so nothing else is needed to show them |
+| [`out/signalcore-90s-myvoice.mp4`](out/signalcore-90s-myvoice.mp4) | Narrated in the presenter's own cloned voice (local Chatterbox, from a 40-second sample), no subtitles |
+| [`out/signalcore-90s-myvoice-walkthrough.mp4`](out/signalcore-90s-myvoice-walkthrough.mp4) | The same recording, paced to the cloned voice, with no voiceover and subtitles in the picture |
 
-Both are 1920×1080, 30 fps, H.264/AAC, from the same recording, so they line up frame for frame.
+All four are 1920×1080, 30 fps, H.264/AAC. Each pair comes from one recording, so its two cuts line up frame for frame. The cloned-voice audio carries Chatterbox's inaudible watermark marking it as AI-generated.
 
 ## Storyboard
 
@@ -31,6 +33,9 @@ Both are 1920×1080, 30 fps, H.264/AAC, from the same recording, so they line up
 | `timing.json` | Scene and line timings; paces the recording and places audio and subtitles |
 | `record.js` | Drives the app with Playwright: scripted cursor, labelled spotlight boxes, page crossfade; captures the DevTools screencast |
 | `assemble.py` | Builds both MP4s: voiceover cut, and the no-voiceover cut with subtitles rendered in |
+| `clone_synth.py` | Same script in a cloned voice (Chatterbox, open weights, local) from a 30–60 s reference recording |
+| `fit.py` | Trims TTS silences and applies a gentle tempo change (≤10%) to fit a target length |
+| `timing-myvoice.json` | Timings for the cloned-voice cut |
 
 ## Rebuild
 
@@ -44,3 +49,16 @@ python3 video/demo90/assemble.py /tmp/demo90 /tmp/demo90/audio video/demo90/out
 ```
 
 Edit a line in `script.json` and rerun all three steps; the recording re-paces itself from the new timings.
+
+### Cloned-voice cut
+
+```bash
+python3 -m venv ~/clone && ~/clone/bin/pip install chatterbox-tts "setuptools<81"   # weights download from Hugging Face
+~/clone/bin/python video/demo90/clone_synth.py my-voice.m4a /tmp/mv /tmp/mv/timing.json
+~/clone/bin/python video/demo90/fit.py /tmp/mv/audio /tmp/mv/timing.json 96
+DEMO_TIMING=/tmp/mv/timing.json node video/demo90/record.js /tmp/mv
+DEMO_TIMING=/tmp/mv/timing.json DEMO_VO_NAME=signalcore-90s-myvoice.mp4 DEMO_WT_NAME=signalcore-90s-myvoice-walkthrough.mp4 \
+  python3 video/demo90/assemble.py /tmp/mv /tmp/mv/audio video/demo90/out
+```
+
+The reference recording itself is not kept in the repo. Only clone a voice with its owner's consent.
