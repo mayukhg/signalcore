@@ -7,7 +7,7 @@ const path = require('path');
 
 const OUT = process.argv[2];
 const BASE = process.argv[3] || 'http://localhost:8000/';
-const TIMING = JSON.parse(fs.readFileSync(path.join(__dirname, 'timing.json')));
+const TIMING = JSON.parse(fs.readFileSync(process.env.DEMO_TIMING || path.join(__dirname, 'timing.json')));
 const T = Object.fromEntries(TIMING.map(s => [s.id, s]));
 const END_HOLD = 1.8;
 fs.mkdirSync(path.join(OUT, 'frames'), { recursive: true });

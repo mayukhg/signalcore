@@ -7,6 +7,7 @@ Writes to <out dir>:
   signalcore-90s-walkthrough.mp4    no voiceover; curated subtitles rendered into the picture (no sidecar file needed)
 """
 import json
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -45,7 +46,7 @@ def main(rec, audio, outdir):
     rec, audio, outdir = Path(rec), Path(audio), Path(outdir)
     outdir.mkdir(parents=True, exist_ok=True)
     tl = json.loads((rec / "timeline.json").read_text())
-    timing = json.loads((HERE / "timing.json").read_text())
+    timing = json.loads(Path(os.environ.get("DEMO_TIMING", HERE / "timing.json")).read_text())
     frames, marks = tl["frames"], tl["marks"]
     t0, end = frames[0]["t"], marks[-1]["t"]
     total = end - t0
@@ -92,12 +93,12 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
     filt.append(f"{mix}amix=inputs={len(scenes)}:normalize=0,apad,atrim=0:{total:.3f},loudnorm=I=-16:TP=-1.5:LRA=11,"
                 f"afade=t=out:st={total - FADE_OUT:.3f}:d={FADE_OUT}[aout]")
     filt.append(f"[0:v]{base_vf}[vout]")
-    vo = outdir / "signalcore-90s-voiceover.mp4"
+    vo = outdir / os.environ.get("DEMO_VO_NAME", "signalcore-90s-voiceover.mp4")
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", *vin, *inputs, "-filter_complex", ";".join(filt),
                     "-map", "[vout]", "-map", "[aout]", *venc, *aenc, str(vo)], check=True)
 
     # 2) no-voiceover cut with burned-in subtitles
-    wt = outdir / "signalcore-90s-walkthrough.mp4"
+    wt = outdir / os.environ.get("DEMO_WT_NAME", "signalcore-90s-walkthrough.mp4")
     assp = str(ass).replace("\\", "/").replace(":", "\\:")
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", *vin, "-f", "lavfi", "-i", "anullsrc=r=48000:cl=stereo",
                     "-filter_complex", f"[0:v]{base_vf},subtitles='{assp}'[vout]",
