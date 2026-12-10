@@ -25,6 +25,10 @@ def build_state(db_path, run_id=None):
     gpl = q("""SELECT r.item_id, r.title, r.description, r.status, r.target_quarter, r.cited_sources, l.theme_id, l.similarity
                FROM roadmap_items r LEFT JOIN gpl_links l ON l.item_id = r.item_id AND l.run_id = ?""", run_id)
     pacct = {k: {"arr": v["arr_usd"], "cust": v["is_customer"]} for k, v in acct.items()}
+    try:   # runs scored before this table existed have no quiet view
+        quiet = {r["theme_id"]: r for r in q("SELECT * FROM theme_scores_quiet WHERE run_id=?", run_id)}
+    except Exception:
+        quiet = {}
     themes = []
     for t in q("""SELECT t.*, s.* FROM themes t JOIN theme_scores s USING(run_id, theme_id) WHERE t.run_id=? ORDER BY s.priority_rank""", run_id):
         m = json.loads(t["metrics"])
@@ -58,6 +62,10 @@ def build_state(db_path, run_id=None):
             "rule_notes": t["rule_notes"], "skeptic": sk, "skeptic_cited": json.loads(t["skeptic_citations"] or "[]"),
             "quotes": qs, "gpl": [g["item_id"] for g in gpl if g["theme_id"] == t["theme_id"]],
             "pay_split": pay_split(m, pacct), "blockers": m["deps"].get("blockers", []),
+            "quiet": ({"weight": quiet[t["theme_id"]]["quiet_weight"], "rank": quiet[t["theme_id"]]["priority_rank"],
+                       "evidence": quiet[t["theme_id"]]["evidence_score"], "cod": quiet[t["theme_id"]]["cod_week_usd"],
+                       "cd3": quiet[t["theme_id"]]["cd3"], "retention_quiet": quiet[t["theme_id"]].get("as_scored_retention_quiet") or 0}
+                      if t["theme_id"] in quiet else None),
         })
     explain_ranks(themes)
     # modules: adoption + demand

@@ -23,6 +23,15 @@ header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background
 header.top .wrap{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding-block:8px}
 .brand{display:flex;align-items:center;gap:10px;font-family:var(--f-display);font-weight:700;font-size:18px}
 .chain .eqfinal{display:inline-flex;align-items:center;gap:inherit}
+.tworank{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.tworank>div{background:var(--panel2);border:1px solid var(--line2);border-radius:8px;padding:8px 10px}
+.tworank>div.q{border-color:#5A4720}
+.tworank small{display:block;color:var(--muted);font-size:10.5px;font-family:var(--f-mono);text-transform:uppercase;letter-spacing:.05em}
+.tworank b{font-family:var(--f-display);font-size:20px;margin-right:8px}
+.tworank .q b{color:var(--warn)}
+.tworank span{color:var(--muted);font-size:12.5px}
+.tworank p{grid-column:1/-1;margin:0;font-size:12.5px;color:var(--muted)}
+td.qmove{color:var(--warn)}
 .demobar{background:#2A2110;color:var(--warn);border-top:1px solid #5A4720;font-size:12.5px;text-align:center;padding:5px 12px;letter-spacing:.01em}
 .demobar b{font-weight:600}
 .weeks .blk{color:var(--warn)}

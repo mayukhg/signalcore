@@ -21,6 +21,9 @@ COD = dict(churn_base=.03, churn_severity=.22, horizon_weeks=52, min_weeks=4,
 # 1.0 keeps the recorded run reproducible (the skeptic's prompt includes Pay); the intended
 # setting is 0.25, switched on with SIGNALCORE_SILENT_WEIGHT=0.25 for a live re-record (docs/finish-with-key.md).
 SILENT_WEIGHT = float(os.environ.get("SIGNALCORE_SILENT_WEIGHT", "1.0"))
+# Every run also stores a second ranking with quiet decliners at this weight (table theme_scores_quiet),
+# so the screen can show what the ranking looks like if they are only weak evidence of risk.
+QUIET_VIEW = 0.25
 W = dict(q=.30, b=.35, c=.35)
 
 
@@ -126,16 +129,20 @@ def trace_dependencies(run):
                     "paths": {t: d["path"] for t, d in out.items() if d["path"]}}
 
 
-def _cod(m, acct, sev):
-    """Cost of Delay per week, by component, with the accounts/deals behind it."""
+def _cod(m, acct, sev, quiet_w=1.0):
+    """Cost of Delay per week, by component, with the accounts/deals behind it.
+    Quiet decliners (usage falling, never complained) count at `quiet_w`."""
     p_churn = COD["churn_base"] + COD["churn_severity"] * sev
-    retention, near, parts, biggest_dated = 0.0, 0.0, [], 0.0
-    for a in set(m["accounts"]) | set(m["declining"]):
+    retention, near, parts, biggest_dated, quiet = 0.0, 0.0, [], 0.0, 0.0
+    complaining = set(m["accounts"])
+    for a in complaining | set(m["declining"]):
         x = acct[a]
         if not x["cust"] or not x["renew"]: continue
         wk = weeks_until(x["renew"])
         if wk > COD["horizon_weeks"]: continue
         w = x["arr"] * p_churn / max(wk, COD["min_weeks"])
+        if a not in complaining:
+            w *= quiet_w; quiet += w
         retention += w
         if wk <= 13:
             near += w; biggest_dated = max(biggest_dated, w)
@@ -154,75 +161,97 @@ def _cod(m, acct, sev):
     total = retention + pipeline
     return dict(total=total, retention=retention, pipeline=pipeline, near_share=(near / total if total else 0),
                 dated_share=(biggest_dated / total if total else 0),
-                p_churn=round(p_churn, 3), top_accounts=sorted(parts, key=lambda x: -x[1])[:5])
+                p_churn=round(p_churn, 3), top_accounts=sorted(parts, key=lambda x: -x[1])[:5], _quiet=quiet)
+
+
+def _compute(run, skeptic, est, quiet_w):
+    """Score every theme with quiet decliners counted at `quiet_w` in Pay and in Cost of Delay; returns ranked dict."""
+    acct = run.acct
+    out = {}
+    for tid, m in run.metrics.items():
+        Q = clip(.45 * clip(math.log1p(m["n_accounts"]) / math.log1p(50)) + .2 * len(m["sources"]) / 6
+                 + .25 * (m["urgency"] - 1) / 4 + .1 * clip(m["workaround"] / .5))
+        fric = clip((m["abandon"] - m["abandon_base"]) / .3) * (.4 + .6 * m["coverage"])
+        B = clip(max(fric, m["decline"] / .45))
+        urg_w = clip((m["urgency"] - 1) / 3)
+        dollars = defaultdict(float)
+        for a in m["accounts"]:
+            if acct[a]["cust"]: dollars[a] += acct[a]["arr"] * urg_w
+        complaining = set(m["accounts"])
+        for a in m["declining"]:   # silent decliners (never complained) count at SILENT_WEIGHT
+            dollars[a] = max(dollars[a], acct[a]["arr"] * (1.0 if a in complaining else quiet_w))
+        for o in m["opps"]: dollars[o["account"]] += o["amount"]
+        total = sum(dollars.values())
+        top = max(dollars.items(), key=lambda kv: kv[1]) if dollars else (None, 0)
+        top_share = top[1] / total if total else 0
+        icp = sum(v for k, v in dollars.items() if acct[k]["icp"]) / total if total else 0
+        C = clip((math.log10(max(total, 1)) - 4.6) / 2.1) * (.75 + .25 * icp)
+        pen, notes = 1.0, []
+        if top_share > .6:
+            pen *= .55; notes.append(f"{top_share:.0%} of the dollars come from one account ({acct[top[0]]['name']}).")
+        elif top_share > .35:
+            pen *= .85; notes.append(f"{top_share:.0%} of the dollars sit with {acct[top[0]]['name']}.")
+        if len(m["sources"]) == 1:
+            pen *= .85; notes.append(f"Only one source ({next(iter(m['sources']))}).")
+        if m["coverage"] < .5 and m["decline"] < .2:
+            pen *= .85; notes.append(f"Only {m['coverage']:.0%} of complaining accounts use {m['feature']}.")
+        if m["urgency"] < 2 and B < .2:
+            notes.append("Many voices, low urgency and no behavioural friction.")
+        sk = (skeptic or {}).get(tid)
+        spen = sk["extra_penalty"] if sk else 1.0
+        ev = int(round(100 * (W["q"] * Q + W["b"] * B + W["c"] * C) * pen * spen))
+        if top_share > .6 and B < .3: arch = "commercial_mirage"
+        elif m["decline"] >= .3 and (Q < .55 or len(m["declining"]) >= 2 * m["n_accounts"]):
+            arch = "silent_churn"  # usage falls across far more accounts than are complaining
+        elif Q >= .45 and B < .25 and C < .65: arch = "vocal_minority"
+        elif ev >= 70 and min(Q, B, C) >= .45: arch = "high_signal"
+        else: arch = "emerging"
+        sev = clip(.5 * (m["urgency"] - 1) / 4 + .5 * B)
+        cod = _cod(m, acct, sev, quiet_w)
+        adj = cod["total"] * ev / 100
+        e_w, e_conf = est.get(m["feature"], (6, "low"))
+        dep = run.deps.get(tid, {})
+        dur = e_w + dep.get("blocked_weeks", 0)
+        cd3 = adj / dur if dur else 0
+        # Urgency profile (Reinertsen): how CoD behaves over time
+        if cod["total"] < 2000: prof = "intangible"
+        elif arch == "silent_churn" or (B > .85 and cod["total"] > 50000): prof = "expedite"
+        elif cod["dated_share"] > .35: prof = "fixed_date"
+        else: prof = "standard"
+        out[tid] = dict(Q=round(Q, 3), B=round(B, 3), C=round(C, 3), rule_penalty=round(pen, 3), skeptic_penalty=spen,
+                        evidence=ev, archetype=arch, cod=cod, cod_adj=adj, effort=e_w, effort_conf=e_conf,
+                        blocked_weeks=dep.get("blocked_weeks", 0), duration=dur, cd3=cd3, profile=prof,
+                        influenced=total, top_account=acct[top[0]]["name"] if top[0] else None, top_share=round(top_share, 3),
+                        icp_share=round(icp, 3), notes=" ".join(notes) or "Three pillars agree; no concentration or single-source risk found.")
+    for rank, tid in enumerate(sorted(out, key=lambda t: -out[t]["cd3"]), 1):
+        out[tid]["rank"] = rank
+    return out
+
+
+QUIET_DDL = """CREATE TABLE IF NOT EXISTS theme_scores_quiet (  -- also in schema.sql
+  run_id TEXT, theme_id TEXT, quiet_weight REAL, evidence_score INTEGER, cod_week_usd REAL,
+  cod_retention_quiet REAL, cod_adj_week_usd REAL, cd3 REAL, priority_rank INTEGER,
+  as_scored_retention_quiet REAL, PRIMARY KEY (run_id, theme_id))"""
 
 
 def score(run, skeptic=None):
     """Evidence Score, pattern, Cost of Delay and CD3 for every theme. `skeptic` = {theme_id: verdict} to apply."""
     with run.step("score", "Scoring · Evidence Score, Cost of Delay, CD3" + (" (after skeptic)" if skeptic else "")) as s:
-        acct = run.acct
         est = {r[0]: (r[1], r[2]) for r in run.q("SELECT feature_key, effort_weeks, estimate_confidence FROM feature_estimates")}
         for tid, fk, v in run.q("""SELECT theme_id, field, new_value FROM pm_overrides o
                                    WHERE field LIKE 'effort:%' ORDER BY override_id"""):
             est[fk.split(":", 1)[1]] = (float(v), "pm override")
-        out = {}
-        for tid, m in run.metrics.items():
-            Q = clip(.45 * clip(math.log1p(m["n_accounts"]) / math.log1p(50)) + .2 * len(m["sources"]) / 6
-                     + .25 * (m["urgency"] - 1) / 4 + .1 * clip(m["workaround"] / .5))
-            fric = clip((m["abandon"] - m["abandon_base"]) / .3) * (.4 + .6 * m["coverage"])
-            B = clip(max(fric, m["decline"] / .45))
-            urg_w = clip((m["urgency"] - 1) / 3)
-            dollars = defaultdict(float)
-            for a in m["accounts"]:
-                if acct[a]["cust"]: dollars[a] += acct[a]["arr"] * urg_w
-            complaining = set(m["accounts"])
-            for a in m["declining"]:   # silent decliners (never complained) count at SILENT_WEIGHT
-                dollars[a] = max(dollars[a], acct[a]["arr"] * (1.0 if a in complaining else SILENT_WEIGHT))
-            for o in m["opps"]: dollars[o["account"]] += o["amount"]
-            total = sum(dollars.values())
-            top = max(dollars.items(), key=lambda kv: kv[1]) if dollars else (None, 0)
-            top_share = top[1] / total if total else 0
-            icp = sum(v for k, v in dollars.items() if acct[k]["icp"]) / total if total else 0
-            C = clip((math.log10(max(total, 1)) - 4.6) / 2.1) * (.75 + .25 * icp)
-            pen, notes = 1.0, []
-            if top_share > .6:
-                pen *= .55; notes.append(f"{top_share:.0%} of the dollars come from one account ({acct[top[0]]['name']}).")
-            elif top_share > .35:
-                pen *= .85; notes.append(f"{top_share:.0%} of the dollars sit with {acct[top[0]]['name']}.")
-            if len(m["sources"]) == 1:
-                pen *= .85; notes.append(f"Only one source ({next(iter(m['sources']))}).")
-            if m["coverage"] < .5 and m["decline"] < .2:
-                pen *= .85; notes.append(f"Only {m['coverage']:.0%} of complaining accounts use {m['feature']}.")
-            if m["urgency"] < 2 and B < .2:
-                notes.append("Many voices, low urgency and no behavioural friction.")
-            sk = (skeptic or {}).get(tid)
-            spen = sk["extra_penalty"] if sk else 1.0
-            ev = int(round(100 * (W["q"] * Q + W["b"] * B + W["c"] * C) * pen * spen))
-            if top_share > .6 and B < .3: arch = "commercial_mirage"
-            elif m["decline"] >= .3 and (Q < .55 or len(m["declining"]) >= 2 * m["n_accounts"]):
-                arch = "silent_churn"  # usage falls across far more accounts than are complaining
-            elif Q >= .45 and B < .25 and C < .65: arch = "vocal_minority"
-            elif ev >= 70 and min(Q, B, C) >= .45: arch = "high_signal"
-            else: arch = "emerging"
-            sev = clip(.5 * (m["urgency"] - 1) / 4 + .5 * B)
-            cod = _cod(m, acct, sev)
-            adj = cod["total"] * ev / 100
-            e_w, e_conf = est.get(m["feature"], (6, "low"))
-            dep = run.deps.get(tid, {})
-            dur = e_w + dep.get("blocked_weeks", 0)
-            cd3 = adj / dur if dur else 0
-            # Urgency profile (Reinertsen): how CoD behaves over time
-            if cod["total"] < 2000: prof = "intangible"
-            elif arch == "silent_churn" or (B > .85 and cod["total"] > 50000): prof = "expedite"
-            elif cod["dated_share"] > .35: prof = "fixed_date"
-            else: prof = "standard"
-            out[tid] = dict(Q=round(Q, 3), B=round(B, 3), C=round(C, 3), rule_penalty=round(pen, 3), skeptic_penalty=spen,
-                            evidence=ev, archetype=arch, cod=cod, cod_adj=adj, effort=e_w, effort_conf=e_conf,
-                            blocked_weeks=dep.get("blocked_weeks", 0), duration=dur, cd3=cd3, profile=prof,
-                            influenced=total, top_account=acct[top[0]]["name"] if top[0] else None, top_share=round(top_share, 3),
-                            icp_share=round(icp, 3), notes=" ".join(notes) or "Three pillars agree; no concentration or single-source risk found.")
-        for rank, tid in enumerate(sorted(out, key=lambda t: -out[t]["cd3"]), 1):
-            out[tid]["rank"] = rank
+        out = _compute(run, skeptic, est, SILENT_WEIGHT)
+        quiet = _compute(run, skeptic, est, QUIET_VIEW)
+        for o in out.values():
+            o["cod_quiet_retention"] = o["cod"].pop("_quiet")   # kept out of the stored metrics JSON
+        cols = [r[1] for r in run.db.execute("PRAGMA table_info(theme_scores_quiet)")]
+        if cols and "as_scored_retention_quiet" not in cols:   # derived data from an older version: rebuild
+            run.db.execute("DROP TABLE theme_scores_quiet")
+        run.db.execute(QUIET_DDL)
+        run.db.executemany("INSERT OR REPLACE INTO theme_scores_quiet VALUES (?,?,?,?,?,?,?,?,?,?)",
+                           [(run.run_id, t, QUIET_VIEW, o["evidence"], o["cod"]["total"], o["cod"].pop("_quiet"), o["cod_adj"], o["cd3"], o["rank"],
+                             out[t]["cod_quiet_retention"]) for t, o in quiet.items()])
         rows = []
         for tid, o in out.items():
             m = run.metrics[tid]

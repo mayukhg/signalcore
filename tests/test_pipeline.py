@@ -102,23 +102,26 @@ def test_pay_split_and_rank_explanations(db):
     assert any(t["pay_split"]["silent_arr"] > 0 for t in ts), "the planted silent-churn theme should have quiet decliners"
 
 
-def test_discounting_quiet_decliners_keeps_silent_churn_theme_on_top(db, tmp_path, monkeypatch):
-    """Pay counted mostly from accounts that never complained should not be what puts a theme first."""
+def test_quiet_decliners_discounted_in_cost_of_delay_and_pay(db, tmp_path, monkeypatch):
+    """Quiet decliners (usage falling, never complained) are discounted in Cost of Delay as well as Pay,
+    and the stored 25% view is exactly what scoring at 25% gives."""
     import sqlite3
     from signalcore.pipeline import score
     from signalcore.pipeline.rescore import rescore
     p = tmp_path / "w.db"
     with sqlite3.connect(db) as src, sqlite3.connect(p) as dst: src.backup(dst)
     before = {t["feature"]: t for t in build_state(p, "t1")["themes"]}
-    monkeypatch.setattr(score, "SILENT_WEIGHT", 0.25)
+    monkeypatch.setattr(score, "SILENT_WEIGHT", score.QUIET_VIEW)
     rescore(p, "t1")
     after = {t["feature"]: t for t in build_state(p, "t1")["themes"]}
     b, a = before["patch_policies"], after["patch_policies"]
-    assert a["C"] < b["C"] and a["evidence"] <= b["evidence"]
-    assert a["rank"] == b["rank"]
-    for f, t in after.items():   # themes without quiet decliners are untouched
-        if not before[f]["pay_split"]["silent_arr"]:
-            assert t["C"] == pytest.approx(before[f]["C"])
+    assert b["quiet"]["retention_quiet"] > 0
+    assert a["cod"] < b["cod"] and a["C"] < b["C"]          # both Cost of Delay and Pay come down
+    for f, t in after.items():
+        assert t["rank"] == before[f]["quiet"]["rank"]          # stored 25% view == scoring at 25%
+        assert t["cd3"] == pytest.approx(before[f]["quiet"]["cd3"])
+        if not before[f]["pay_split"]["silent_arr"]:            # themes without quiet decliners keep their numbers
+            assert t["cod"] == pytest.approx(before[f]["cod"]) and t["C"] == pytest.approx(before[f]["C"])
 
 
 def test_sample_tenant_profile(tmp_path):

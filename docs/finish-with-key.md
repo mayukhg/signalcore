@@ -5,7 +5,7 @@ Two changes are built but switched off, because they change text the AI models s
 | Switch | Off (today) | On |
 |---|---|---|
 | `SIGNALCORE_TENANT` | `keystone`: Keystone Directory, identity/device module names | `sample`: "Sample IT SaaS portfolio", generic module names |
-| `SIGNALCORE_SILENT_WEIGHT` | `1.0`: accounts whose usage is falling but who never complained count in full in Pay | `0.25`: they count at a quarter, shown separately on the Pay card |
+| `SIGNALCORE_SILENT_WEIGHT` | `1.0`: accounts whose usage is falling but who never complained count in full in Pay and Cost of Delay | `0.25`: they count at a quarter in both |
 
 Turning them on needs one live run with an Anthropic API key. It costs a few dollars and takes about 15 minutes.
 
@@ -41,11 +41,11 @@ SIGNALCORE_MODE=replay .venv/bin/python -m signalcore.pipeline.graph   # must re
 
 Check the result in the app before rebuilding anything:
 
-- TH-14 (patch policies) should still be **#1**. The sensitivity check predicted Pay ≈ 0.72 and evidence ≈ 56. The skeptic now sees the honest Pay, so its penalty may change; that's expected and is the point of re-running it.
+- The ranking should match the "Rank, quiet at 25%" column the app already shows: TH-04 (Workday sync) #1, TH-02 #2, TH-14 (patch policies) about #4 at roughly $56K/week. The skeptic now sees the discounted numbers, so its penalty on TH-14 may change; that's expected and is the point of re-running it.
 - The banner should read "Demo tenant · Sample IT SaaS portfolio · all data is made up".
 - Module names should be generic (for example "Software Updates" instead of "Patch Management").
 
-If TH-14 is no longer #1, the video story changes: stop and look at why before rebuilding.
+The case and videos already tell the story at 25% ("the skeptic caught its own #1 pick"). After the re-record, "as scored" and the 25% view become the same ranking, so update the case's first table (rank as scored) and the videos' first beat to the new figures.
 
 ## 3. Rebuild what people see
 
