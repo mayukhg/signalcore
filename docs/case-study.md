@@ -1,6 +1,6 @@
 # SignalCore: deciding what to build next, and showing why
 
-*One-page case. Everything below runs on a demo tenant: a fictional IT SaaS company with made-up data.*
+*One-page case. Everything below runs on a demo tenant. "Keystone Directory", its customers and every figure are fictional, produced by a data generator built for this demo. The modules are generic IT software categories. No real company's or customer's data was used, and any resemblance to a real company or product is coincidental.*
 
 ## The problem
 
