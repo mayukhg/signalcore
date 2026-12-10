@@ -1,0 +1,140 @@
+{
+ "voice": "am_michael",
+ "speed": 1.0,
+ "scenes": [
+  {
+   "id": "setup",
+   "lines": [
+    {
+     "say": "This is a demo tenant: a fictional IT SaaS company, and all of the data is made up.",
+     "sub": [
+      "Demo tenant: a fictional IT SaaS company,",
+      "all data made up"
+     ]
+    },
+    {
+     "say": "SignalCore ranks what to build next, from what customers say, what they do in the product, and what they pay.",
+     "sub": [
+      "SignalCore ranks what to build next",
+      "from what customers say, do and pay"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "top",
+   "lines": [
+    {
+     "say": "Number one: patch policies silently stop working after OS upgrades.",
+     "sub": [
+      "#1: patch policies silently stop",
+      "working after OS upgrades"
+     ]
+    },
+    {
+     "say": "Customers raise it in support tickets and at the advisory board, and their usage is falling.",
+     "sub": [
+      "Raised in support tickets and at the advisory board…",
+      "…and usage is falling"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "skeptic",
+   "lines": [
+    {
+     "say": "On paper, nine million dollars of revenue is tied to it.",
+     "sub": [
+      "On paper: $9M of revenue tied to it"
+     ]
+    },
+    {
+     "say": "But a skeptic agent audits every theme, and it found that the accounts actually complaining add up to only seven hundred thousand.",
+     "sub": [
+      "A skeptic agent audits every theme:",
+      "the accounts actually complaining hold $0.7M"
+     ]
+    },
+    {
+     "say": "So it cut our confidence.",
+     "sub": [
+      "So it cut our confidence"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "rows",
+   "lines": [
+    {
+     "say": "And it shows its work: the questions it asked the data, and the rows it cited.",
+     "sub": [
+      "It shows its work:",
+      "the questions it asked and the rows it cited"
+     ]
+    },
+    {
+     "say": "It may only lower confidence, never raise it.",
+     "sub": [
+      "It may only lower confidence, never raise it"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "decision",
+   "lines": [
+    {
+     "say": "It's still number one, because it ships in eight weeks.",
+     "sub": [
+      "Still #1, because it ships in 8 weeks"
+     ]
+    },
+    {
+     "say": "The bigger, louder theme is stuck behind another team for months.",
+     "sub": [
+      "The bigger, louder theme is stuck",
+      "behind another team for months"
+     ]
+    },
+    {
+     "say": "So the decision: fix patching now.",
+     "sub": [
+      "Decision: fix patching now"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "unblock",
+   "lines": [
+    {
+     "say": "Here's that bigger theme: AI agent permissions. It's worth more per week, but it takes twenty-three weeks, and thirteen of those are waiting on two other teams.",
+     "sub": [
+      "AI agent permissions: worth more per week,",
+      "but 23 weeks to deliver, 13 of them waiting on other teams"
+     ]
+    },
+    {
+     "say": "Unblocked, it would be number one. So the next call is funding the policy engine that's holding it up.",
+     "sub": [
+      "Unblocked, it would be #1",
+      "Next call: fund the policy engine that blocks it"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "close",
+   "lines": [
+    {
+     "say": "And every number traces back to a source row.",
+     "sub": [
+      "Every number traces back to a source row"
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,115 @@
+[
+ {
+  "id": "setup",
+  "dur": 16.271,
+  "lines": [
+   {
+    "start": 1.25,
+    "end": 7.458,
+    "sub": [
+     "Demo tenant: a fictional IT SaaS company,",
+     "all data made up"
+    ]
+   },
+   {
+    "start": 7.758,
+    "end": 14.371,
+    "sub": [
+     "SignalCore ranks what to build next",
+     "from what customers say, do and pay"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "top",
+  "dur": 15.266,
+  "lines": [
+   {
+    "start": 1.65,
+    "end": 6.45,
+    "sub": [
+     "#1: patch policies silently stop",
+     "working after OS upgrades"
+    ]
+   },
+   {
+    "start": 6.75,
+    "end": 12.766,
+    "sub": [
+     "Raised in support tickets and at the advisory board…",
+     "…and usage is falling"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "skeptic",
+  "dur": 19.967,
+  "lines": [
+   {
+    "start": 2.25,
+    "end": 6.154,
+    "sub": [
+     "On paper: $9M of revenue tied to it"
+    ]
+   },
+   {
+    "start": 6.454,
+    "end": 14.625,
+    "sub": [
+     "A skeptic agent audits every theme:",
+     "the accounts actually complaining hold $0.7M"
+    ]
+   },
+   {
+    "start": 14.925,
+    "end": 16.567,
+    "sub": [
+     "So it cut our confidence"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "decision",
+  "dur": 15.658,
+  "lines": [
+   {
+    "start": 2.25,
+    "end": 5.322,
+    "sub": [
+     "Still #1, because it ships in 8 weeks"
+    ]
+   },
+   {
+    "start": 5.622,
+    "end": 9.547,
+    "sub": [
+     "The bigger, louder theme is stuck",
+     "behind another team for months"
+    ]
+   },
+   {
+    "start": 9.847,
+    "end": 12.258,
+    "sub": [
+     "Decision: fix patching now"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "close",
+  "dur": 6.445,
+  "lines": [
+   {
+    "start": 1.45,
+    "end": 4.245,
+    "sub": [
+     "Every number traces back to a source row"
+    ]
+   }
+  ]
+ }
+]

@@ -3,9 +3,10 @@
     python synth.py <kokoro-v1.0.onnx> <voices-v1.0.bin> <outdir>
 
 Writes <outdir>/audio/<scene>.wav and video/demo90/timing.json: each scene's duration and each line's
-start/end inside its scene. record.js paces scenes from timing.json; assemble.py places audio and subtitles from it.
+start/end inside its scene. DEMO_SCRIPT and DEMO_TIMING override the script and timing paths. record.js paces scenes from timing.json; assemble.py places audio and subtitles from it.
 """
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -18,7 +19,7 @@ LEAD, GAP, TAIL = 0.25, 0.30, 0.40   # seconds of silence: before the first line
 
 
 def main(model, voices, out):
-    script = json.loads((HERE / "script.json").read_text())
+    script = json.loads(Path(os.environ.get("DEMO_SCRIPT", HERE / "script.json")).read_text())
     k = Kokoro(model, voices)
     adir = Path(out) / "audio"
     adir.mkdir(parents=True, exist_ok=True)
@@ -38,7 +39,7 @@ def main(model, voices, out):
         sf.write(adir / f"{sc['id']}.wav", np.concatenate(audio), sr)
         timing.append({"id": sc["id"], "dur": round(t, 3), "lines": lines})
         print(f"{sc['id']:10s} {t:6.2f}s")
-    (HERE / "timing.json").write_text(json.dumps(timing, indent=1, ensure_ascii=False))
+    Path(os.environ.get("DEMO_TIMING", HERE / "timing.json")).write_text(json.dumps(timing, indent=1, ensure_ascii=False))
     print(f"total {sum(s['dur'] for s in timing):.1f}s")
 
 
