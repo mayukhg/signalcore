@@ -12,17 +12,17 @@ from pathlib import Path
 
 from .text import render, FIRST
 from .delivery import build_jira, build_cab
+from .tenant import TENANT
 
 ROOT = Path(__file__).resolve().parents[2]
 TODAY = dt.date(2026, 11, 26)
 WEEKS = 26
 START = TODAY - dt.timedelta(weeks=WEEKS)
 
-MODULES = [("directory", "Directory & Lifecycle", "mature", 14), ("sso", "SSO & Conditional Access", "growth", 16),
-           ("devices", "Device Management", "growth", 18), ("patch", "Patch Management", "mature", 6),
-           ("password_mgr", "Password Manager", "growth", 9), ("remote_assist", "Remote Assist", "pilot", 11),
-           ("agent_access", "AI Agent Access", "discovery", 7), ("access_requests", "Access Requests", "pilot", 5),
-           ("console", "Admin Console", "mature", 12)]
+_STAGE = [("directory", "mature", 14), ("sso", "growth", 16), ("devices", "growth", 18), ("patch", "mature", 6),
+          ("password_mgr", "growth", 9), ("remote_assist", "pilot", 11), ("agent_access", "discovery", 7),
+          ("access_requests", "pilot", 5), ("console", "mature", 12)]
+MODULES = [(mid, TENANT["modules"][mid], stage, fte) for mid, stage, fte in _STAGE]
 FEATURES = [("user_lifecycle", "directory", "User lifecycle"), ("scim_sync", "directory", "SCIM sync"),
             ("bulk_import", "directory", "Bulk import"), ("saml_config", "sso", "SAML app config"),
             ("conditional_access", "sso", "Conditional access policies"), ("device_inventory", "devices", "Device inventory"),

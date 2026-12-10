@@ -2,6 +2,7 @@
 import datetime as dt
 import random
 
+from .tenant import TENANT
 from .text import THEME_TEXT, fill, cap, typo, FIRST, TITLES
 
 # epic_key, module, title, status, feature_key, remaining_weeks, team, roadmap_item, gt_theme
@@ -51,7 +52,7 @@ def build_cab(db, members, customers, contacts, today):
         for a in rng.sample(ent, 2): attendees.append((a, None))
         lines, gt = [], []
         add = lambda text, acc=None, tid=None: (lines.append(text), gt.append((len(lines), acc, tid)) if acc else None)
-        add(f"Keystone Directory · Customer Advisory Board · Session {m}")
+        add(f"{TENANT['company']} · Customer Advisory Board · Session {m}")
         add(f"Date: {held.isoformat()} · Facilitator: {rng.choice(FIRST)} (Product)")
         add("")
         add("Attendees:")
@@ -82,7 +83,7 @@ def build_cab(db, members, customers, contacts, today):
         add("")
         add("4. Action items")
         for a, tid in attendees[:3]:
-            add(f"- AI: Keystone to follow up with {a['name']} on {('their ' + tid + ' issue') if tid else 'a reference call'} by {(held + dt.timedelta(days=14)).isoformat()}.")
+            add(f"- AI: {TENANT['short']} to follow up with {a['name']} on {('their ' + tid + ' issue') if tid else 'a reference call'} by {(held + dt.timedelta(days=14)).isoformat()}.")
         body = "\n".join(lines)
         # strip internal theme ids from action items so agents can't read ground truth
         body = body.replace("their T", "their issue T").replace("issue T01 issue", "agent permission concern")

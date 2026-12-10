@@ -110,6 +110,10 @@ CREATE TABLE theme_scores (
   rule_notes TEXT, skeptic_notes TEXT, skeptic_citations TEXT,
   PRIMARY KEY (run_id, theme_id)
 );
+CREATE TABLE theme_scores_quiet (               -- same run re-ranked with quiet decliners (usage falling, never complained) at a lower weight
+  run_id TEXT, theme_id TEXT, quiet_weight REAL, evidence_score INTEGER, cod_week_usd REAL,
+  cod_retention_quiet REAL, cod_adj_week_usd REAL, cd3 REAL, priority_rank INTEGER,
+  as_scored_retention_quiet REAL, PRIMARY KEY (run_id, theme_id));
 CREATE TABLE gpl_links (run_id TEXT, item_id TEXT, theme_id TEXT, similarity REAL, PRIMARY KEY (run_id, item_id));
 CREATE TABLE brief_claims (
   run_id TEXT, claim_id TEXT, section TEXT, text TEXT, attempt INTEGER,

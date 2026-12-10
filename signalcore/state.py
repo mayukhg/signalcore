@@ -2,8 +2,9 @@
 import json
 from collections import defaultdict
 
+from .data.tenant import BANNER, TENANT
 from .db import connect
-from .pipeline.score import COD, W, START, WEEKS
+from .pipeline.score import COD, SILENT_WEIGHT, W, START, WEEKS, explain_ranks, pay_split
 
 
 def latest_run(db):
@@ -23,6 +24,11 @@ def build_state(db_path, run_id=None):
     fte = {r["module_id"]: r["eng_fte"] for r in q("SELECT module_id, eng_fte FROM capability_investments WHERE quarter='2026-Q4'")}
     gpl = q("""SELECT r.item_id, r.title, r.description, r.status, r.target_quarter, r.cited_sources, l.theme_id, l.similarity
                FROM roadmap_items r LEFT JOIN gpl_links l ON l.item_id = r.item_id AND l.run_id = ?""", run_id)
+    pacct = {k: {"arr": v["arr_usd"], "cust": v["is_customer"]} for k, v in acct.items()}
+    try:   # runs scored before this table existed have no quiet view
+        quiet = {r["theme_id"]: r for r in q("SELECT * FROM theme_scores_quiet WHERE run_id=?", run_id)}
+    except Exception:
+        quiet = {}
     themes = []
     for t in q("""SELECT t.*, s.* FROM themes t JOIN theme_scores s USING(run_id, theme_id) WHERE t.run_id=? ORDER BY s.priority_rank""", run_id):
         m = json.loads(t["metrics"])
@@ -55,7 +61,13 @@ def build_state(db_path, run_id=None):
             "decline": m["decline"], "declining": len(m["declining"]), "cohort": m["cohort"], "opps": opps,
             "rule_notes": t["rule_notes"], "skeptic": sk, "skeptic_cited": json.loads(t["skeptic_citations"] or "[]"),
             "quotes": qs, "gpl": [g["item_id"] for g in gpl if g["theme_id"] == t["theme_id"]],
+            "pay_split": pay_split(m, pacct), "blockers": m["deps"].get("blockers", []),
+            "quiet": ({"weight": quiet[t["theme_id"]]["quiet_weight"], "rank": quiet[t["theme_id"]]["priority_rank"],
+                       "evidence": quiet[t["theme_id"]]["evidence_score"], "cod": quiet[t["theme_id"]]["cod_week_usd"],
+                       "cd3": quiet[t["theme_id"]]["cd3"], "retention_quiet": quiet[t["theme_id"]].get("as_scored_retention_quiet") or 0}
+                      if t["theme_id"] in quiet else None),
         })
+    explain_ranks(themes)
     # modules: adoption + demand
     feats = defaultdict(list)
     for r in q("SELECT feature_key, module_id FROM features"): feats[r["module_id"]].append(r["feature_key"])
@@ -121,6 +133,6 @@ def build_state(db_path, run_id=None):
     asks = [json.loads(r["answer"]) for r in q("SELECT answer FROM ask_log ORDER BY ask_id DESC LIMIT 20")]
     estimates = q("SELECT * FROM feature_estimates")
     db.close()
-    return {"run": run, "runs": runs, "counts": counts, "params": {"weights": W, "cod": COD}, "themes": themes, "modules": mods,
+    return {"tenant": {"id": TENANT["id"], "label": TENANT["label"], "banner": BANNER}, "run": run, "runs": runs, "counts": counts, "params": {"weights": W, "cod": COD, "silent_weight": SILENT_WEIGHT}, "themes": themes, "modules": mods,
             "gpl": gpl, "epics": epics, "links": links, "risks": risks, "pbr": pbr, "cab": cab, "steps": steps, "evals": evals,
             "overrides": overrides, "asks": asks, "estimates": estimates}

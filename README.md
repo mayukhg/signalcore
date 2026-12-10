@@ -12,7 +12,7 @@ SignalCore is an AI workflow engine for Product Ops. It replaces three grinds th
 
 Prioritisation uses **Cost of Delay**. Each theme's CoD per week is discounted by its **Evidence Score** (confidence from Say, Do and Pay triangulation plus a Skeptic Agent), then divided by the weeks to deliver, including weeks blocked by other teams. That gives **CD3**, and the backlog is ranked by it.
 
-Everything runs on a deterministic synthetic tenant ("Keystone Directory", a fictional identity, device and AI-agent access platform) with ground truth planted for evals.
+Everything runs on a deterministic demo tenant with made-up data and ground truth planted for evals. Two profiles: `SIGNALCORE_TENANT=keystone` (default, "Keystone Directory", a fictional identity, device and AI-agent access platform) and `SIGNALCORE_TENANT=sample` (a neutral "Sample IT SaaS portfolio"); see [`docs/finish-with-key.md`](docs/finish-with-key.md) for switching.
 
 ## Quick start
 
@@ -38,7 +38,11 @@ No API key needed: without one, `make demo` replays the recorded live run (`fixt
 
 ## Demo videos
 
-A 90-second, first-person demo that goes from the PM backlog (Prioritize) to C-suite Portfolio Health, in two cuts: [with voiceover](video/demo90/out/signalcore-90s-voiceover.mp4) and [without voiceover, subtitles built in](video/demo90/out/signalcore-90s-walkthrough.mp4), plus a cut [narrated in the presenter's cloned voice](video/demo90/out/signalcore-90s-myvoice.mp4). How it is made: [`video/demo90/`](video/demo90/README.md).
+**One story, two lengths** (demo tenant, made-up data): the skeptic catches its own #1 pick, the ranking changes, and the decision follows.
+[90-second cut](video/story/out/signalcore-story-90s-voiceover.mp4) ([subtitled, no voiceover](video/story/out/signalcore-story-90s-walkthrough.mp4)) ·
+[2-minute cut](video/story/out/signalcore-story-120s-voiceover.mp4) ([subtitled](video/story/out/signalcore-story-120s-walkthrough.mp4)), which adds the skeptic's cited rows and why the bigger theme ranks lower. How it's made: [`video/story/`](video/story/README.md). One-page case: [`docs/case-study.md`](docs/case-study.md) ([PDF](docs/case-study.pdf)).
+
+Earlier, broader tour (superseded): a 90-second, first-person demo that goes from the PM backlog (Prioritize) to C-suite Portfolio Health, in two cuts: [with voiceover](video/demo90/out/signalcore-90s-voiceover.mp4) and [without voiceover, subtitles built in](video/demo90/out/signalcore-90s-walkthrough.mp4), plus a cut [narrated in the presenter's cloned voice](video/demo90/out/signalcore-90s-myvoice.mp4). How it is made: [`video/demo90/`](video/demo90/README.md).
 
 ## Pipeline
 

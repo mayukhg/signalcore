@@ -1,0 +1,160 @@
+[
+ {
+  "id": "setup",
+  "dur": 16.271,
+  "lines": [
+   {
+    "start": 1.25,
+    "end": 7.458,
+    "sub": [
+     "Demo tenant: a fictional IT SaaS company,",
+     "all data made up"
+    ]
+   },
+   {
+    "start": 7.758,
+    "end": 14.371,
+    "sub": [
+     "SignalCore ranks what to build next",
+     "from what customers say, do and pay"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "top",
+  "dur": 15.586,
+  "lines": [
+   {
+    "start": 1.65,
+    "end": 7.197,
+    "sub": [
+     "As scored, #1: patch policies",
+     "silently failing after OS upgrades"
+    ]
+   },
+   {
+    "start": 7.497,
+    "end": 13.086,
+    "sub": [
+     "Raised in tickets and at the advisory board…",
+     "…and usage is falling"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "skeptic",
+  "dur": 19.347,
+  "lines": [
+   {
+    "start": 2.25,
+    "end": 6.154,
+    "sub": [
+     "On paper: $9M of revenue tied to it"
+    ]
+   },
+   {
+    "start": 6.454,
+    "end": 15.947,
+    "sub": [
+     "A skeptic agent audits every theme:",
+     "complaining accounts hold only $0.7M",
+     "The rest never raised it"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "rows",
+  "dur": 14.886,
+  "lines": [
+   {
+    "start": 2.65,
+    "end": 7.557,
+    "sub": [
+     "It shows its work:",
+     "the questions it asked and the rows it cited"
+    ]
+   },
+   {
+    "start": 7.857,
+    "end": 10.886,
+    "sub": [
+     "It may only lower confidence, never raise it"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "drop",
+  "dur": 9.898,
+  "lines": [
+   {
+    "start": 1.85,
+    "end": 7.098,
+    "sub": [
+     "Count the quiet accounts as weak evidence…",
+     "…and patching drops from #1 to #4"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "decision",
+  "dur": 16.83,
+  "lines": [
+   {
+    "start": 2.25,
+    "end": 9.141,
+    "sub": [
+     "On this data, the call is Workday sync:",
+     "strong evidence, 5 weeks, nothing blocking it"
+    ]
+   },
+   {
+    "start": 9.441,
+    "end": 13.43,
+    "sub": [
+     "Check the quiet accounts",
+     "before patching goes on the roadmap"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "unblock",
+  "dur": 22.073,
+  "lines": [
+   {
+    "start": 3.05,
+    "end": 11.242,
+    "sub": [
+     "The most valuable theme, AI agent permissions:",
+     "23 weeks, 13 of them waiting on other teams"
+    ]
+   },
+   {
+    "start": 11.542,
+    "end": 17.473,
+    "sub": [
+     "Unblocked, it would be #1",
+     "Next call: fund the policy engine that blocks it"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "close",
+  "dur": 6.295,
+  "lines": [
+   {
+    "start": 1.45,
+    "end": 4.095,
+    "sub": [
+     "Every number traces back to a source row"
+    ]
+   }
+  ]
+ }
+]
