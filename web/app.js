@@ -132,12 +132,12 @@ function renderPrioritize() {
       <div class="panel chart"><header><h2>Evidence × Cost of Delay</h2><p>Bubble size = CD3 · number = priority rank</p></header><div id="matrix">${matrixSVG()}</div>
         <div class="legend">${Object.keys(ARCH).map(a => `<span><i style="background:var(${ACOL[a]})"></i>${ARCH[a]}</span>`).join('')}<span class="faint">Quadrant lines: evidence ${EV_T}, CoD median ${money(codThreshold())}/wk</span></div></div>
       <div class="panel"><header><h2>Backlog ranked by CD3</h2><p>CD3 = confidence-adjusted CoD ÷ weeks to deliver</p></header>
-        <div class="tablewrap"><table><thead><tr><th class="num">#</th><th>Theme</th><th>Evidence</th><th>Pattern</th><th class="num">CoD/wk</th><th class="num">× conf.</th><th class="num">Weeks</th><th class="num">CD3</th><th>Profile</th></tr></thead><tbody>
+        <div class="tablewrap"><table><thead><tr><th class="num">#</th><th>Theme</th><th>Evidence</th><th>Pattern</th><th class="num">CoD/wk</th><th class="num">× conf.</th><th class="num">Weeks to deliver</th><th class="num">CD3</th><th>Profile</th></tr></thead><tbody>
         ${S.themes.map(t => `<tr class="click${t.id === selected ? ' sel' : ''}" data-id="${t.id}" tabindex="0"><td class="num">${t.rank}</td>
           <td><div style="font-weight:500">${esc(t.title)}</div><div class="mono faint" style="font-size:11px">${t.id} · ${esc((MOD()[t.module] || {}).name || '')} · ${quadrant(t)}</div></td>
           <td><div class="score"><b>${t.evidence}</b><span class="bar"><i style="width:${t.evidence}%;background:var(${ACOL[t.archetype]})"></i></span></div></td>
           <td>${chip(t.archetype)}</td><td class="num">${money(t.cod)}</td><td class="num">${money(t.cod_adj)}</td>
-          <td class="num">${t.effort}${t.blocked_weeks ? `<span class="faint">+${Math.round(t.blocked_weeks)}</span>` : ''}</td><td class="num"><b>${num(t.cd3)}</b></td>
+          <td class="num weeks">${t.effort}${t.blocked_weeks ? ` <span class="blk">+ ${Math.round(t.blocked_weeks)} blocked</span>` : ''}</td><td class="num"><b>${num(t.cd3)}</b></td>
           <td><span class="tag">${t.profile.replace('_', ' ')}</span></td></tr>`).join('')}</tbody></table></div></div>
     </div><div class="panel sticky" id="detail" aria-live="polite"></div></div>`;
   $$('.bub', v).forEach(g => { g.onclick = () => select(g.dataset.id); g.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); select(g.dataset.id); } }; });
@@ -155,12 +155,14 @@ function renderDetail() {
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">${chip(t.archetype)}<span class="tag">${quadrant(t)}</span><span class="tag">${t.profile.replace('_', ' ')}</span></div>
     <p class="muted" style="margin:8px 0 0;font-size:12.5px">${QDESC[quadrant(t)]}</p>
     <div class="chain">
-      <div class="n"><small>Evidence</small><b>${t.evidence}</b></div><span class="op">×</span>
-      <div class="n"><small>CoD / week</small><b>${money(t.cod)}</b></div><span class="op">=</span>
+      <div class="n"><small>CoD / week</small><b>${money(t.cod)}</b></div><span class="op">×</span>
+      <div class="n"><small>Evidence</small><b>${t.evidence}%</b></div><span class="op">=</span>
       <div class="n"><small>Adjusted</small><b>${money(t.cod_adj)}</b></div><span class="op">÷</span>
-      <div class="n"><small>Weeks</small><b>${t.effort}${t.blocked_weeks ? '+' + Math.round(t.blocked_weeks) : ''}</b></div><span class="op">=</span>
-      <div class="n final"><small>CD3 · rank</small><b>${num(t.cd3)} · #${t.rank}</b></div></div>
-    <h3>Cost of Delay breakdown</h3>
+      <div class="n weeks"><small>Weeks to deliver</small><b>${t.effort} build${t.blocked_weeks ? ` <span class="blk">+ ${Math.round(t.blocked_weeks)} blocked</span>` : ''}</b></div><span class="eqfinal"><span class="op">=</span>
+      <div class="n final"><small>CD3 · rank</small><b>${num(t.cd3)} · #${t.rank}</b></div></span></div>
+    ${t.rank_note ? `<div class="callout why" style="margin-top:10px" id="whynot"><b>Why not higher?</b> ${esc(t.rank_note)}</div>` : ''}
+    ${t.if_unblocked && t.if_unblocked.rank < t.rank ? `<p class="muted" style="margin:8px 0 0;font-size:12.5px" id="ifunblocked">If unblocked: ${money(t.cod_adj)} ÷ ${t.effort} weeks = CD3 <b>${num(t.if_unblocked.cd3)}</b>, which would rank <b>#${t.if_unblocked.rank}</b>.</p>` : ''}
+    <h3 style="margin-top:14px">Cost of Delay breakdown</h3>
     <div class="tablewrap"><table><tbody>
       <tr><td>Retention risk</td><td class="muted">ARR × ${pct(cp.p_churn)} churn uplift ÷ weeks to renewal</td><td class="num">${money(cp.retention)}</td></tr>
       <tr><td>Deals waiting</td><td class="muted">open deals × 25% win uplift ÷ weeks to close; lost deals echo</td><td class="num">${money(cp.pipeline)}</td></tr>
@@ -169,7 +171,8 @@ function renderDetail() {
     <div class="pillars">
       <div class="pillar p-say"><div class="ph"><b>Say</b><span class="mono">${(+t.Q).toFixed(2)}</span></div><dl><dt>Mentions</dt><dd>${t.mentions}</dd><dt>Accounts</dt><dd>${t.accounts}</dd><dt>Urgency</dt><dd>${t.urgency}/5</dd><dt>Workarounds</dt><dd>${pct(t.workaround)}</dd></dl></div>
       <div class="pillar p-do"><div class="ph"><b>Do</b><span class="mono">${(+t.B).toFixed(2)}</span></div><dl><dt>Abandon (them)</dt><dd>${pct(t.abandon)}</dd><dt>Abandon (others)</dt><dd>${pct(t.abandon_base)}</dd><dt>Use feature</dt><dd>${pct(t.coverage)}</dd><dt>Cohort decline</dt><dd>${pct(t.decline)}</dd></dl></div>
-      <div class="pillar p-pay"><div class="ph"><b>Pay</b><span class="mono">${(+t.C).toFixed(2)}</span></div><dl><dt>$ influenced</dt><dd>${money(t.influenced)}</dd><dt>Top account</dt><dd>${pct(t.top_share)}</dd><dt>ICP share</dt><dd>${pct(t.icp_share)}</dd><dt>Deals</dt><dd>${t.opps.length}</dd></dl></div></div>
+      <div class="pillar p-pay"><div class="ph"><b>Pay</b><span class="mono">${(+t.C).toFixed(2)}</span></div><dl><dt>$ influenced</dt><dd>${money(t.influenced)}</dd><dt>Complaining ARR</dt><dd>${money(t.pay_split.complaining_arr)}</dd><dt>Quiet decliners</dt><dd>${money(t.pay_split.silent_arr)}</dd><dt>Top account</dt><dd>${pct(t.top_share)}</dd><dt>ICP share</dt><dd>${pct(t.icp_share)}</dd><dt>Deals</dt><dd>${t.opps.length}</dd></dl></div></div>
+    ${t.pay_split.silent_arr ? `<div class="callout paysplit" id="paysplit"><b>Where Pay comes from:</b> accounts that complained hold ${money(t.pay_split.complaining_arr)} ARR${t.pay_split.deals ? ` plus ${money(t.pay_split.deals)} in deals` : ''}; ${money(t.pay_split.silent_arr)} sits with ${t.pay_split.silent_accounts} accounts whose usage is falling but who never raised it, counted at ${pct(t.pay_split.silent_weight)} in Pay.</div>` : ''}
     <div class="formula mono faint" style="font-size:11.5px">100 × (0.30·${(+t.Q).toFixed(2)} + 0.35·${(+t.B).toFixed(2)} + 0.35·${(+t.C).toFixed(2)}) × rules ${(+t.rule_penalty).toFixed(2)} × skeptic ${(+t.skeptic_penalty).toFixed(2)} = ${t.evidence}</div>
     <div class="callout ${t.rule_penalty < 1 ? '' : 'ok'}" style="margin-top:10px"><b>Rule checks:</b> ${esc(t.rule_notes)}</div>
     <div class="callout ${skOk ? 'ok' : ''}" style="margin-top:8px"><b>Skeptic Agent · ${esc(sk ? sk.verdict : 'not run')}${t.skeptic_penalty < 1 ? ` · ×${(+t.skeptic_penalty).toFixed(2)}` : ''}:</b> ${esc(sk ? sk.reason : '')}
@@ -415,7 +418,8 @@ function renderMethod() {
        + 0.25·urgency + 0.10·workaround rate
 Do   B = max( abandonment lift vs non-complainers × usage coverage,
               renewal-cohort usage decline / 0.45 )
-Pay  C = log-scaled $ (urgency-weighted ARR + declining ARR + linked deals)
+Pay  C = log-scaled $ (urgency-weighted ARR of complainers + linked deals
+              + ${pct(S.params.silent_weight)} of ARR of quiet decliners who never complained)
        × (0.75 + 0.25·ICP share)
 
 Evidence = 100 × (${w.q}·Q + ${w.b}·B + ${w.c}·C) × rule penalty × skeptic penalty
@@ -432,7 +436,7 @@ Deal CoD/wk      = Σ open linked deals: amount × ${c.win_uplift} ÷ max(weeks 
                  + Σ lost linked deals: amount × ${c.lost_echo} ÷ ${c.lost_echo_weeks}
 CoD/wk           = retention + deals
 Adjusted CoD     = CoD × Evidence / 100
-Duration         = build estimate + weeks blocked on the critical path
+Duration         = build estimate + weeks blocked on the critical path   (weeks to deliver)
 CD3              = Adjusted CoD ÷ Duration       → backlog rank
 
 Urgency profile: expedite (silent churn, or high friction and CoD > $50K),
@@ -447,6 +451,7 @@ Parsing CAB notes, crafting PBRs   →  CAB Agent · PBR Agent · Grounding Judg
 
 // ------------------------------------------------------------------ app
 function renderAll() {
+  if (S.tenant) $('#demobar').innerHTML = esc(S.tenant.banner).replace(/^Demo tenant/, '<b>Demo tenant</b>');
   $('#runinfo').innerHTML = `<span class="mode ${SNAP ? 'snapshot' : S.llm_mode}">${SNAP ? 'standalone' : esc(S.llm_mode)}</span><span>Run <b>${esc(S.run.run_id)}</b></span><span><b>${S.counts.feedback.toLocaleString()}</b> voices</span><span><b>${Math.round(S.counts.events / 1000)}K</b> events</span><span><b>${S.counts.opps}</b> deals</span>`;
   if (!selected || !TH()[selected]) selected = S.themes[0] && S.themes[0].id;
   renderPrioritize(); renderTriangulation(); renderRisks(); renderDependencies(); renderCab(); renderPbr(); renderExecutive(); renderAsk(); renderRun(); renderMethod();

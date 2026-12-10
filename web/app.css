@@ -22,6 +22,13 @@ button{cursor:pointer}
 header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--panel);border-bottom:1px solid var(--line)}
 header.top .wrap{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding-block:8px}
 .brand{display:flex;align-items:center;gap:10px;font-family:var(--f-display);font-weight:700;font-size:18px}
+.chain .eqfinal{display:inline-flex;align-items:center;gap:inherit}
+.demobar{background:#2A2110;color:var(--warn);border-top:1px solid #5A4720;font-size:12.5px;text-align:center;padding:5px 12px;letter-spacing:.01em}
+.demobar b{font-weight:600}
+.weeks .blk{color:var(--warn)}
+.callout.why{border-left-color:var(--warn)}
+.paysplit{margin-top:8px;font-size:12.5px}
+.paysplit .row{display:flex;justify-content:space-between;gap:8px}
 .brand small{font-family:var(--f-mono);font-weight:400;font-size:11px;color:var(--muted);letter-spacing:.04em}
 nav.tabs{display:flex;gap:2px;flex-wrap:wrap}
 nav.tabs a{padding:6px 10px;border-radius:6px;color:var(--muted);text-decoration:none;font-weight:500;font-size:13.5px}

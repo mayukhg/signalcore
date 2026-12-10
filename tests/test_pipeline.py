@@ -86,3 +86,56 @@ def test_override_recomputes(db):
     rescore(db, "t1")
     t2 = next(x for x in build_state(db, "t1")["themes"] if x["id"] == t["id"])
     assert t2["effort"] == t["effort"] * 10 and t2["cd3"] < t["cd3"]
+
+
+def test_pay_split_and_rank_explanations(db):
+    ts = build_state(db, "t1")["themes"]
+    for t in ts:
+        ps = t["pay_split"]
+        assert ps["complaining_arr"] >= 0 and ps["silent_arr"] >= 0
+        if t["rank_note"]:   # only themes worth more per week than one ranked above them
+            assert any(u["rank"] < t["rank"] and u["cod_adj"] < t["cod_adj"] for u in ts)
+            assert f"{t['effort'] + t['blocked_weeks']:g} weeks" in t["rank_note"]
+        if t["if_unblocked"]:
+            assert t["blocked_weeks"] > 0
+            assert t["if_unblocked"]["cd3"] == pytest.approx(t["cod_adj"] / t["effort"], rel=1e-6)
+    assert any(t["pay_split"]["silent_arr"] > 0 for t in ts), "the planted silent-churn theme should have quiet decliners"
+
+
+def test_discounting_quiet_decliners_keeps_silent_churn_theme_on_top(db, tmp_path, monkeypatch):
+    """Pay counted mostly from accounts that never complained should not be what puts a theme first."""
+    import sqlite3
+    from signalcore.pipeline import score
+    from signalcore.pipeline.rescore import rescore
+    p = tmp_path / "w.db"
+    with sqlite3.connect(db) as src, sqlite3.connect(p) as dst: src.backup(dst)
+    before = {t["feature"]: t for t in build_state(p, "t1")["themes"]}
+    monkeypatch.setattr(score, "SILENT_WEIGHT", 0.25)
+    rescore(p, "t1")
+    after = {t["feature"]: t for t in build_state(p, "t1")["themes"]}
+    b, a = before["patch_policies"], after["patch_policies"]
+    assert a["C"] < b["C"] and a["evidence"] <= b["evidence"]
+    assert a["rank"] == b["rank"]
+    for f, t in after.items():   # themes without quiet decliners are untouched
+        if not before[f]["pay_split"]["silent_arr"]:
+            assert t["C"] == pytest.approx(before[f]["C"])
+
+
+def test_sample_tenant_profile(tmp_path):
+    """The neutral profile renames what people and models see, and the engine still works end to end."""
+    import os, subprocess, sys
+    code = f"""
+import sqlite3
+from signalcore.data.generate import build
+from signalcore.llm import LLM
+from signalcore.pipeline.graph import run_pipeline
+p = build({str(tmp_path / 's.db')!r}); run_pipeline(p, llm=LLM('stub'), run_id='s1')
+db = sqlite3.connect(p)
+names = {{r[0] for r in db.execute('SELECT name FROM modules')}}
+assert 'Software Updates' in names and 'Patch Management' not in names, names
+assert 'Keystone' not in ' '.join(r[0] for r in db.execute('SELECT body FROM cab_meetings'))
+assert dict(db.execute("SELECT metric, value FROM evals WHERE run_id='s1'"))['cab_recall'] > .9
+"""
+    r = subprocess.run([sys.executable, "-c", code], env={**os.environ, "SIGNALCORE_TENANT": "sample", "SIGNALCORE_MODE": "stub"},
+                       capture_output=True, text=True, cwd=os.path.dirname(os.path.dirname(__file__)))
+    assert r.returncode == 0, r.stderr[-2000:]

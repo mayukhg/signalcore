@@ -3,6 +3,8 @@ They read only what the real model would see (the request), never ground-truth c
 import json
 import re
 
+from .data.tenant import TENANT
+
 NOISE_HINTS = ["invoice", "mfa", "w-9", "soc 2", "billing", "holiday", "rate limit", "training session", "verified domain",
                "status page", "read-only admin", "terraform", "eu region", "difference between", "remove ", "thanks for the quick",
                "ip ranges", "quarterly business review", "duplicate emails", "spam", "arm laptops", "export the audit log",
@@ -79,9 +81,9 @@ def respond(purpose, params):
             if m and items:
                 items.append({"line_no": int(m.group(1)), "company": items[-1]["company"], "speaker": m.group(2), "kind": "ask",
                               "text": m.group(3), "sentiment": -.2})
-            m = re.match(r"\s*(\d+)\|\s*- AI: Keystone to follow up with (.+?) on", line)
+            m = re.match(r"\s*(\d+)\|\s*- AI: " + re.escape(TENANT["short"]) + r" to follow up with (.+?) on", line)
             if m:
-                items.append({"line_no": int(m.group(1)), "company": m.group(2), "speaker": "Keystone", "kind": "commitment",
+                items.append({"line_no": int(m.group(1)), "company": m.group(2), "speaker": TENANT["short"], "kind": "commitment",
                               "text": line.split("|", 1)[1].strip(), "sentiment": 0})
         return _msg({"items": items}, model)
     if purpose == "name_themes":

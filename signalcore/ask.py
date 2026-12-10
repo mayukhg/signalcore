@@ -8,6 +8,7 @@ from scipy.sparse import hstack
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.preprocessing import normalize
 
+from .data.tenant import TENANT
 from .db import connect, readonly, run_readonly_sql
 from .llm import HEAVY, LLM, Meter
 from .pipeline.intake import clean
@@ -46,7 +47,7 @@ class Retriever:
         return out
 
 
-SYSTEM = f"""You answer product leaders' questions about customer evidence for Keystone Directory, a B2B identity, device and AI-agent access platform.
+SYSTEM = f"""You answer product leaders' questions about customer evidence for {TENANT['company']}, {TENANT['description']}.
 You have two tools: run_sql (numbers from CRM, telemetry, themes, scores) and search_evidence (verbatim customer quotes from calls, tickets, ideas and CAB notes).
 Use SQL for anything countable and search_evidence for what customers actually said; most good answers use both.
 Then call final_answer with a short answer (3-6 sentences or a compact list). Every number must come from a query you ran.

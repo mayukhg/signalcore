@@ -7,6 +7,7 @@ CD3 = CoD x (evidence/100) / (build weeks + weeks blocked by unfinished dependen
 import datetime as dt
 import json
 import math
+import os
 from collections import defaultdict
 
 TODAY = dt.date(2026, 11, 26)
@@ -16,6 +17,10 @@ START = TODAY - dt.timedelta(weeks=WEEKS)
 # Cost of Delay parameters (shown in the app; tune per business)
 COD = dict(churn_base=.03, churn_severity=.22, horizon_weeks=52, min_weeks=4,
            win_uplift=.25, lost_echo=.10, lost_echo_weeks=26, deal_min_weeks=2)
+# Pay: share of ARR counted for accounts whose usage is falling but who never complained.
+# 1.0 keeps the recorded run reproducible (the skeptic's prompt includes Pay); the intended
+# setting is 0.25, switched on with SIGNALCORE_SILENT_WEIGHT=0.25 for a live re-record (docs/finish-with-key.md).
+SILENT_WEIGHT = float(os.environ.get("SIGNALCORE_SILENT_WEIGHT", "1.0"))
 W = dict(q=.30, b=.35, c=.35)
 
 
@@ -170,7 +175,9 @@ def score(run, skeptic=None):
             dollars = defaultdict(float)
             for a in m["accounts"]:
                 if acct[a]["cust"]: dollars[a] += acct[a]["arr"] * urg_w
-            for a in m["declining"]: dollars[a] = max(dollars[a], acct[a]["arr"])
+            complaining = set(m["accounts"])
+            for a in m["declining"]:   # silent decliners (never complained) count at SILENT_WEIGHT
+                dollars[a] = max(dollars[a], acct[a]["arr"] * (1.0 if a in complaining else SILENT_WEIGHT))
             for o in m["opps"]: dollars[o["account"]] += o["amount"]
             total = sum(dollars.values())
             top = max(dollars.items(), key=lambda kv: kv[1]) if dollars else (None, 0)
@@ -254,3 +261,39 @@ def score(run, skeptic=None):
         top = sorted(out.items(), key=lambda kv: kv[1]["rank"])[:3]
         s.detail = {"summary": "Top by CD3: " + "; ".join(f"{t} ${o['cd3']:,.0f}/wk²" for t, o in top),
                     "params": {"weights": W, "cod": COD}}
+
+
+# ---------------------------------------------------------------- explanations (display only, no model calls)
+def pay_split(m, acct):
+    """Pay dollars split into accounts that complained and accounts that only show falling usage."""
+    complaining = set(m["accounts"])
+    comp = sum(acct[a]["arr"] or 0 for a in complaining if a in acct and acct[a]["cust"])
+    silent = sum(acct[a]["arr"] or 0 for a in m["declining"] if a not in complaining and a in acct)
+    deals = sum(o["amount"] for o in m["opps"])
+    return dict(complaining_arr=comp, silent_arr=silent, deals=deals, silent_weight=SILENT_WEIGHT,
+                silent_accounts=len([a for a in m["declining"] if a not in complaining]))
+
+
+def explain_ranks(themes):
+    """For each theme dict (id, rank, cod_adj, effort, blocked_weeks, cd3, blockers), add:
+    rank_note  - why a theme worth more per week sits below a higher-ranked one (the weeks to deliver)
+    if_unblocked - CD3 and rank if the weeks waiting on other teams went away."""
+    by_rank = sorted(themes, key=lambda t: t["rank"])
+    for t in by_rank:
+        dur = t["effort"] + t["blocked_weeks"]
+        above = [u for u in by_rank if u["rank"] < t["rank"] and u["cod_adj"] < t["cod_adj"]]
+        t["rank_note"] = None
+        if above:
+            u = above[0]
+            udur = u["effort"] + u["blocked_weeks"]
+            note = (f"Worth more per week than #{u['rank']} {u['id']} after evidence (${t['cod_adj'] / 1e3:,.0f}K vs ${u['cod_adj'] / 1e3:,.0f}K), "
+                    f"but takes {dur:g} weeks to deliver vs {udur:g}")
+            if t["blocked_weeks"]:
+                note += f"; {t['blocked_weeks']:g} of those are waiting on other teams" + (f" ({', '.join(t['blockers'])})" if t.get("blockers") else "")
+            t["rank_note"] = note + "."
+        t["if_unblocked"] = None
+        if t["blocked_weeks"] and t["effort"]:
+            cd3 = t["cod_adj"] / t["effort"]
+            rank = 1 + sum(1 for u in themes if u is not t and u["cd3"] > cd3)
+            t["if_unblocked"] = dict(cd3=cd3, rank=rank)
+    return themes
