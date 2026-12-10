@@ -12,7 +12,7 @@ from pathlib import Path
 import numpy as np
 import soundfile as sf
 
-HOLD = {"setup": 2.5, "top": 3.5, "skeptic": 5.0, "rows": 6.0, "decision": 5.0, "unblock": 7.0, "close": 3.0}
+HOLD = {"setup": 2.5, "top": 3.5, "skeptic": 5.0, "rows": 6.0, "drop": 4.0, "decision": 5.0, "unblock": 7.0, "close": 3.0}
 
 
 def main(timing_path, audio):

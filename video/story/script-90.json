@@ -2,37 +2,104 @@
  "voice": "am_michael",
  "speed": 1.0,
  "scenes": [
-  {"id": "setup", "lines": [
-   {"say": "This is a demo tenant: a fictional IT SaaS company, and all of the data is made up.",
-    "sub": ["Demo tenant: a fictional IT SaaS company,", "all data made up"]},
-   {"say": "SignalCore ranks what to build next, from what customers say, what they do in the product, and what they pay.",
-    "sub": ["SignalCore ranks what to build next", "from what customers say, do and pay"]}
-  ]},
-  {"id": "top", "lines": [
-   {"say": "Number one: patch policies silently stop working after OS upgrades.",
-    "sub": ["#1: patch policies silently stop", "working after OS upgrades"]},
-   {"say": "Customers raise it in support tickets and at the advisory board, and their usage is falling.",
-    "sub": ["Raised in support tickets and at the advisory board…", "…and usage is falling"]}
-  ]},
-  {"id": "skeptic", "lines": [
-   {"say": "On paper, nine million dollars of revenue is tied to it.",
-    "sub": ["On paper: $9M of revenue tied to it"]},
-   {"say": "But a skeptic agent audits every theme, and it found that the accounts actually complaining add up to only seven hundred thousand.",
-    "sub": ["A skeptic agent audits every theme:", "the accounts actually complaining hold $0.7M"]},
-   {"say": "So it cut our confidence.",
-    "sub": ["So it cut our confidence"]}
-  ]},
-  {"id": "decision", "lines": [
-   {"say": "It's still number one, because it ships in eight weeks.",
-    "sub": ["Still #1, because it ships in 8 weeks"]},
-   {"say": "The bigger, louder theme is stuck behind another team for months.",
-    "sub": ["The bigger, louder theme is stuck", "behind another team for months"]},
-   {"say": "So the decision: fix patching now.",
-    "sub": ["Decision: fix patching now"]}
-  ]},
-  {"id": "close", "lines": [
-   {"say": "And every number traces back to a source row.",
-    "sub": ["Every number traces back to a source row"]}
-  ]}
+  {
+   "id": "setup",
+   "lines": [
+    {
+     "say": "This is a demo tenant: a fictional IT SaaS company, and all of the data is made up.",
+     "sub": [
+      "Demo tenant: a fictional IT SaaS company,",
+      "all data made up"
+     ]
+    },
+    {
+     "say": "SignalCore ranks what to build next, from what customers say, what they do in the product, and what they pay.",
+     "sub": [
+      "SignalCore ranks what to build next",
+      "from what customers say, do and pay"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "top",
+   "lines": [
+    {
+     "say": "As scored, number one is patch policies silently failing after OS upgrades.",
+     "sub": [
+      "As scored, #1: patch policies",
+      "silently failing after OS upgrades"
+     ]
+    },
+    {
+     "say": "Customers raise it in support tickets and at the advisory board, and usage is falling.",
+     "sub": [
+      "Raised in tickets and at the advisory board…",
+      "…and usage is falling"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "skeptic",
+   "lines": [
+    {
+     "say": "On paper, nine million dollars of revenue is tied to it.",
+     "sub": [
+      "On paper: $9M of revenue tied to it"
+     ]
+    },
+    {
+     "say": "But a skeptic agent audits every theme. It found the accounts actually complaining hold only seven hundred thousand. The rest never raised it.",
+     "sub": [
+      "A skeptic agent audits every theme:",
+      "complaining accounts hold only $0.7M",
+      "The rest never raised it"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "drop",
+   "lines": [
+    {
+     "say": "Count those quiet accounts as weak evidence, and patching drops from first to fourth.",
+     "sub": [
+      "Count the quiet accounts as weak evidence…",
+      "…and patching drops from #1 to #4"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "decision",
+   "lines": [
+    {
+     "say": "So on this data, the call is Workday sync: strong evidence, five weeks to deliver, and nothing blocking it.",
+     "sub": [
+      "On this data, the call is Workday sync:",
+      "strong evidence, 5 weeks, nothing blocking it"
+     ]
+    },
+    {
+     "say": "And check those quiet accounts before patching goes on the roadmap.",
+     "sub": [
+      "Check the quiet accounts",
+      "before patching goes on the roadmap"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "close",
+   "lines": [
+    {
+     "say": "Every number traces back to a source row.",
+     "sub": [
+      "Every number traces back to a source row"
+     ]
+    }
+   ]
+  }
  ]
 }

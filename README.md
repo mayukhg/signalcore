@@ -38,7 +38,7 @@ No API key needed: without one, `make demo` replays the recorded live run (`fixt
 
 ## Demo videos
 
-**One story, two lengths** (demo tenant, made-up data): the top theme, what the skeptic caught, and the decision it leads to.
+**One story, two lengths** (demo tenant, made-up data): the skeptic catches its own #1 pick, the ranking changes, and the decision follows.
 [90-second cut](video/story/out/signalcore-story-90s-voiceover.mp4) ([subtitled, no voiceover](video/story/out/signalcore-story-90s-walkthrough.mp4)) ·
 [2-minute cut](video/story/out/signalcore-story-120s-voiceover.mp4) ([subtitled](video/story/out/signalcore-story-120s-walkthrough.mp4)), which adds the skeptic's cited rows and why the bigger theme ranks lower. How it's made: [`video/story/`](video/story/README.md). One-page case: [`docs/case-study.md`](docs/case-study.md) ([PDF](docs/case-study.pdf)).
 

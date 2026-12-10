@@ -20,7 +20,9 @@ Two things in this table matter for the plan:
 1. **TH-02 ranks below TH-14 because of time, not value.** It's worth 1.7× as much per week, but it takes 23 weeks to deliver against TH-14's 8, and 13 of those 23 weeks are spent waiting on two other teams. The screen doesn't show the "÷ weeks" step, so nobody can see this.
 2. **The skeptic already caught the Pay problem.** Its TH-14 verdict says the complaining accounts add up to only about $0.7M, and that most of the $9M comes from accounts like Aspen Insurance that never raised the issue. It cut the evidence score by 25%, but Pay still reads 0.81 on screen. The engine noticed the problem and the UI hides it.
 
-**Sensitivity check:** I re-scored with the silently declining accounts counted at a discount inside Pay. TH-14 stays #1 at every weight:
+> **Correction (second round of feedback):** the check below discounted quiet decliners in Pay only. Cost of Delay still counted them in full, so its conclusion was wrong. Discounting them in Cost of Delay as well, TH-14 drops to **#4 at 25%** ($56K/week, CD3 3,904) and **#11 on complaining accounts only** ($8K/week, CD3 527); TH-04 Workday sync becomes #1 (CD3 8,495). The case and videos now tell that story: the skeptic caught its own #1 pick.
+
+**Sensitivity check (Pay only, superseded):** I re-scored with the silently declining accounts counted at a discount inside Pay. TH-14 stayed #1 at every weight:
 
 | Weight on silent-decline ARR in Pay | TH-14 Pay | TH-14 Evidence | TH-14 CD3 | Rank |
 |---|---|---|---|---|

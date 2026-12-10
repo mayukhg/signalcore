@@ -1,4 +1,4 @@
-// Records the one-story demo (top theme -> what the skeptic caught -> the decision) from the real app (replay mode).
+// Records the one-story demo (top theme as scored -> what the skeptic caught -> it drops -> the decision) from the real app (replay mode).
 // DEMO_CUT=90 (default) or 120; the 120 cut adds the skeptic's checked rows and the blocked theme's maths.
 // Scenes are paced by timing.json (written by synth.py); spotlight boxes name each element as it is discussed.
 //   node video/demo90/record.js <outdir> [baseUrl]
@@ -137,38 +137,42 @@ const OVERLAY = `
 
   await scene('top', async () => {
     await spot(null); await scrollTo(await tableY(), 1100);
-    await spot('tr[data-id="TH-14"]', '#1 · TH-14'); await hover('tr[data-id="TH-14"] td:nth-child(2)', 800, .3, .5);
+    await spot('tr[data-id="TH-14"]', '#1 as scored · TH-14'); await hover('tr[data-id="TH-14"] td:nth-child(2)', 800, .3, .5);
     await at(0, 0.6); await spot(['#detail .eyebrow', '#detail h2'], 'Patch policies stop after OS upgrades'); await hover('#detail h2', 900, .4, .5);
     await at(1, 0.0); await inside('.pillars', 120); await spot(['#detail .pillar.p-say', '#detail .pillar.p-do'], 'Say: tickets + advisory board · Do: usage falling'); await hover('#detail .pillar.p-do', 800, .5, .5);
   });
 
   await scene('skeptic', async () => {
     await spot({ sel: '#detail .pillar.p-pay dt', text: '$ influenced' }, '$9M tied to it, on paper'); await hover('#detail .pillar.p-pay', 800, .5, .25);
-    await at(1, 0.15); await spot('#paysplit', 'Accounts actually complaining: $0.7M'); await hover('#paysplit', 800, .4, .5);
-    await at(1, 0.7); await inside('Skeptic Agent', 160); await spot(SKEP, 'Skeptic Agent · weakened');
-    await at(2, 0.0); await spot({ sel: '#detail .formula', text: 'skeptic' }, 'Confidence cut: × 0.75 → evidence 59');
+    await at(1, 0.0); await inside('Skeptic Agent', 160); await spot(SKEP, 'Skeptic Agent audits every theme');
+    await at(1, 0.4); await inside('#paysplit', 120); await spot('#paysplit', 'Complaining accounts: $0.7M · the rest never raised it'); await hover('#paysplit', 800, .4, .5);
   });
 
   if (T.rows) await scene('rows', async () => {
-    await spot(SKEP, 'Its questions and cited rows');
+    await inside('Skeptic Agent', 160); await spot(SKEP, 'Its questions and cited rows');
     const sum = await page.evaluate(() => { const c = [...document.querySelectorAll('#detail .callout')].find(c => c.textContent.includes('Skeptic Agent')); const s = c.querySelector('summary'); const r = s.getBoundingClientRect(); return { x: r.left + 60, y: r.top + r.height / 2 }; });
     await moveTo(sum.x, sum.y, 800); await page.mouse.down(); await sleep(80); await page.mouse.up(); await sleep(400);
     await inside('Skeptic Agent', 40, 1200);
     await at(1, 0.0); await spot(SKEP, 'It can only lower confidence, never raise it');
   });
 
+  await scene('drop', async () => {
+    await spot(null); await page.evaluate(() => { const d = [...document.querySelectorAll('#detail details[open]')]; d.forEach(x => x.open = false); });
+    await scrollInside('#detail', 0, 900);
+    await spot('#tworank', 'Quiet accounts at 25%: patching drops #1 → #4'); await hover('#tworank .q', 900, .3, .5);
+    await at(0, 0.75); await spot('tr[data-id="TH-14"] td:nth-child(9)', 'Rank, quiet at 25%: #4'); await hover('tr[data-id="TH-14"] td:nth-child(9)', 800, .5, .5);
+  });
+
   await scene('decision', async () => {
-    await spot(null); await scrollInside('#detail', 0, 900);
-    await spot('#detail .chain .n.weeks', 'Ships in 8 weeks: 4 build + 4 blocked'); await hover('#detail .chain .n.weeks', 800, .5, .5);
-    await at(0, 0.7); await spot('#detail .chain .n.final', 'Still #1'); await hover('#detail .chain .n.final', 600);
-    await at(1, 0.0); await spot('tr[data-id="TH-02"]', 'Bigger, louder theme: 10 build + 13 blocked weeks'); await hover('tr[data-id="TH-02"] td.weeks', 900, .5, .5);
-    await at(2, 0.0); await spot('tr[data-id="TH-14"]', 'Decision: fix patching now'); await hover('tr[data-id="TH-14"] td:nth-child(2)', 900, .3, .5);
+    await spot('tr[data-id="TH-04"]', 'Workday sync: #1 at 25% · 5 weeks · not blocked'); await hover('tr[data-id="TH-04"] td:nth-child(2)', 800, .3, .5);
+    await at(0, 0.45); await click('tr[data-id="TH-04"] td:nth-child(2)', 600); await page.evaluate(() => { document.querySelector('#detail').scrollTop = 0; }); await sleep(300);
+    await spot('#detail .chain', 'Strong evidence · 5 weeks to deliver · nothing blocking'); await hover('#detail .chain .n.weeks', 700, .5, .5);
+    await at(1, 0.0); await spot('tr[data-id="TH-14"]', 'Check the quiet accounts before patching'); await hover('tr[data-id="TH-14"] td:nth-child(2)', 900, .3, .5);
   });
 
   if (T.unblock) await scene('unblock', async () => {
-    await click('tr[data-id="TH-02"] td:nth-child(2)', 700); await sleep(300);
-    await spot(['#detail h2', '#detail .chain'], 'TH-02 · AI agent permissions');
-    await at(0, 0.35); await spot('#whynot', 'Why not higher?'); await hover('#whynot', 800, .4, .5);
+    await click('tr[data-id="TH-02"] td:nth-child(2)', 700); await page.evaluate(() => { document.querySelector('#detail').scrollTop = 0; }); await sleep(300);
+    await spot('#detail .chain', 'TH-02 · AI agent permissions: 10 build + 13 blocked weeks'); await hover('#detail .chain .n.weeks', 700, .5, .5);
     await at(1, 0.0); await spot('#ifunblocked', 'Unblocked: #1'); await hover('#ifunblocked', 700, .5, .5);
     await at(1, 0.45);
     await page.evaluate(() => { const h = [...document.querySelectorAll('#detail h3')].find(h => h.textContent.includes('Delivery dependencies')); h.id = '__deps'; h.nextElementSibling.id = '__path'; });

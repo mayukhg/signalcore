@@ -1,16 +1,17 @@
-# One-story demo: top theme → what the skeptic caught → the decision
+# One-story demo: the skeptic catches its own #1 pick
 
 Recorded from the real app (replay mode, demo tenant with made-up data), in two lengths from one recorder. Two screens only: Prioritize and the theme detail.
 
-| Time (90 s cut) | Beat | On screen |
-|---|---|---|
-| 0:00 | Setup | Demo-tenant banner; "ranks what to build next from what customers say, do and pay" |
-| 0:16 | 1 · The top theme | #1 row, TH-14 patch policies; Say and Do pillars |
-| 0:31 | 2 · What the skeptic caught | $9M "influenced" on the Pay card → accounts actually complaining hold $0.7M → skeptic cut confidence |
-| 0:51 | 3 · The decision | Still #1 because it ships in 8 weeks; the bigger theme (TH-02) is 10 + 13 blocked weeks; fix patching now |
-| 1:07 | Close | Every number traces back to a source row |
+| Beat | On screen |
+|---|---|
+| Setup | Demo-tenant banner; "ranks what to build next from what customers say, do and pay" |
+| 1 · The top theme, as scored | #1 row, TH-14 patch policies; Say and Do pillars |
+| 2 · What the skeptic caught | $9M "influenced" on the Pay card → skeptic → accounts actually complaining hold $0.7M, the rest never raised it |
+| 3 · It drops | "As scored #1" vs "Quiet decliners at 25%: #4"; the 25% rank column |
+| 4 · The decision on this data | Workday sync (TH-04): strong evidence, 5 weeks, nothing blocking; check the quiet accounts before patching |
+| Close | Every number traces back to a source row |
 
-The 2-minute cut adds the skeptic's questions and cited rows, and TH-02's "Why not higher?", "If unblocked → #1" and dependency path (fund the policy engine next).
+The 2-minute cut adds the skeptic's questions and cited rows, and TH-02's "If unblocked → #1" and dependency path (fund the policy engine next).
 
 | File | Purpose |
 |---|---|
