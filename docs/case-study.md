@@ -42,7 +42,7 @@ On the demo data, two themes compete for the top slot:
 | Weeks to deliver | 8 (4 build + 4 blocked) | 23 (10 build + 13 blocked) |
 | Rank (as scored) | **#1** (CD3 14,591) | #3 (CD3 8,443) |
 
-**The skeptic caught its own #1 pick.** Patching's $198K a week comes almost entirely from $8.28M of ARR in 23 accounts whose usage is falling but who never complained. The accounts actually complaining hold $0.7M. The skeptic flagged this and cut confidence to 59, but Cost of Delay still counts the quiet decliners in full. Patching is #1 only if those quiet decliners really are at risk:
+**The skeptic caught its own #1 pick.** Patching's $198K a week comes almost entirely from $8.28M of ARR in 23 accounts whose usage is falling but who never complained. The accounts actually complaining hold $0.7M. The skeptic cut confidence to 59, but Cost of Delay still counts quiet decliners in full, so patching is #1 only if they really are at risk:
 
 | Quiet decliners counted at | Patching: Cost of Delay | CD3 | Rank | #1 instead |
 |---|---|---|---|---|
@@ -50,9 +50,11 @@ On the demo data, two themes compete for the top slot:
 | 25% | $56K / week | 3,904 | #4 | Workday sync drops users (CD3 8,495) |
 | 0% (complaining accounts only) | $8K / week | 527 | #11 | Workday sync drops users (CD3 8,495) |
 
+*How the $8K is worked out: each account adds ARR × churn probability (21.5% for this theme) ÷ weeks to its renewal (at least 4, and only renewals within 52 weeks). The seven complaining accounts hold $0.71M, but most renew 12 to 52 weeks out, so they add $8.4K a week. Scaling $198K by $0.7M of $9M gives about $15K, but that assumes they renew as soon as the quiet decliners, who carry 76% of the $198K in renewals within 13 weeks.*
+
 **The decision on this data:** don't commit to patching on the strength of quiet decliners. Fix Workday sync now: strong evidence (72), 5 weeks to deliver, nothing blocking it. Fund the policy engine that holds up AI agent permissions, the most valuable theme ($194K a week after evidence), which is stuck behind 13 weeks of other teams' work and would be #1 unblocked. Check whether the quiet decliners are actually at risk before patching goes on the roadmap.
 
-**How I checked the agents:** every run is scored against ground truth planted in the data. Clustering recovered the planted themes at 99% precision and found all 5 planted patterns, and the grounding check dropped 8 of 88 generated claims it couldn't trace to a source row (91% grounded).
+**How I checked the agents:** every run is scored against ground truth planted in the data: 99% clustering precision, all 5 planted patterns found, and the grounding check dropped 8 of 88 generated claims it couldn't trace to a source row (91% grounded).
 
 **What I built:** I defined the vision and the features, then built the UI, backend and tests: 3 days of planning, 5 days of execution.
 
@@ -61,4 +63,4 @@ On the demo data, two themes compete for the top slot:
 1. **Real connectors** (Zendesk, Pendo, Salesforce, Jira) on one product line, read-only, so the scores rest on real data.
 2. **A back-test:** rank last year's backlog and compare it with what actually churned and closed, to tune the weights.
 3. **Calibrated Cost of Delay:** replace the illustrative churn and win-rate parameters with figures from the company's own renewal history.
-4. **A decision log:** record each override a PM makes and why, so the next quarter's ranking learns from it.
+4. **A decision log:** record each PM override and why, so the next ranking learns from it.
